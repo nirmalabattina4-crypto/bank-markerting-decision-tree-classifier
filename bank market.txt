@@ -1,0 +1,37 @@
+# Step 1: Import libraries
+import pandas as pd
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
+
+# Step 2: Generate synthetic dataset
+X, y = make_classification(n_samples=1000, n_features=10, n_informative=5, n_redundant=2,
+                           n_classes=2, random_state=42)
+
+# Step 3: Convert to DataFrame for clarity
+feature_names = [f'Feature_{i}' for i in range(X.shape[1])]
+df = pd.DataFrame(X, columns=feature_names)
+df['Target'] = y
+
+# Step 4: Split features and target
+X = df.drop('Target', axis=1)
+y = df['Target']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 5: Train Decision Tree model
+model = DecisionTreeClassifier(criterion='entropy', max_depth=5, random_state=42)
+model.fit(X_train, y_train)
+
+# Step 6: Evaluate model
+y_pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# Step 7: Visualize the tree
+plt.figure(figsize=(20,10))
+plot_tree(model, feature_names=feature_names, class_names=['Class 0', 'Class 1'], filled=True)
+plt.show()
